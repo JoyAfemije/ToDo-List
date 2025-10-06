@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>To-Do List</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+      background: linear-gradient(135deg, #0f2027 0%, #2c5364 50%, #1a2980 100%);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .todo-container {
+      background: rgba(34, 40, 49, 0.95);
+      box-shadow: 0 0 32px 8px #00ffe7, 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+      padding: 36px 28px 28px 28px;
+      border-radius: 18px;
+      width: 370px;
+      max-width: 95vw;
+      transition: box-shadow 0.2s;
+      border: 2px solid #00ffe7;
+      position: relative;
+    }
+
+    .todo-container::before {
+      content: '';
+      position: absolute;
+      top: -8px; left: -8px; right: -8px; bottom: -8px;
+      border-radius: 22px;
+      z-index: -1;
+      background: linear-gradient(90deg, #00ffe7 0%, #ff00cc 100%);
+      opacity: 0.15;
+      filter: blur(8px);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 22px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      font-size: 1.7rem;
+      color: #00ffe7;
+      text-shadow: 0 0 8px #00ffe7, 0 0 2px #fff;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    input {
+      flex: 1;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 7px;
+      background: #232931;
+      color: #fff;
+      font-size: 1.05rem;
+      outline: none;
+      box-shadow: 0 0 8px #00ffe7 inset;
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus {
+      background: #393e46;
+      box-shadow: 0 0 12px #ff00cc inset;
+    }
+
+    .add-btn {
+      padding: 12px 18px;
+      border: none;
+      border-radius: 7px;
+      background: linear-gradient(90deg, #00ffe7 60%, #ff00cc 100%);
+      color: white;
+      cursor: pointer;
+      font-size: 1.1rem;
+      font-weight: 600;
+      box-shadow: 0 2px 12px #00ffe7;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+      text-shadow: 0 0 2px #232931;
+    }
+
+    .add-btn:hover {
+      background: linear-gradient(90deg, #ff00cc 60%, #00ffe7 100%);
+      transform: translateY(-2px) scale(1.05);
+      box-shadow: 0 4px 18px #ff00cc;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 22px;
+    }
+
+    li {
+      background: #232931;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.05rem;
+      box-shadow: 0 2px 12px #00ffe733;
+      transition: background 0.2s, box-shadow 0.2s;
+      border-left: 4px solid #ff00cc;
+      position: relative;
+    }
+
+    li:hover {
+      background: #393e46;
+      box-shadow: 0 4px 18px #ff00cc44;
+      border-left: 4px solid #00ffe7;
+    }
+
+    .delete-btn {
+      background: linear-gradient(90deg, #ff00cc 60%, #00ffe7 100%);
+      padding: 7px 12px;
+      border-radius: 5px;
+      color: #fff;
+      font-size: 1.05rem;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      box-shadow: 0 2px 8px #ff00cc55;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      text-shadow: 0 0 2px #232931;
+    }
+
+    .delete-btn:hover {
+      background: linear-gradient(90deg, #00ffe7 60%, #ff00cc 100%);
+      transform: scale(1.09);
+      box-shadow: 0 4px 18px #00ffe755;
+    }
+
+    @media (max-width: 500px) {
+      .todo-container {
+        width: 98vw;
+        padding: 18px 8px 12px 8px;
+        border-radius: 12px;
+      }
+      h2 {
+        font-size: 1.2rem;
+      }
+      input, .add-btn {
+        font-size: 1rem;
+        padding: 9px 8px;
+      }
+      li {
+        font-size: 1rem;
+        padding: 8px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="todo-container">
+    <h2>Techie To-Do List</h2>
+    <div class="input-row">
+      <input type="text" id="taskInput" placeholder="Enter a task">
+      <button class="add-btn" onclick="addTask()">
+        <span style="font-size:1.3em;">&#43;</span> Add
+      </button>
+    </div>
+    <ul id="taskList"></ul>
+  </div>
+</body>
+<script>
+  // Select elements
+  const taskInput = document.getElementById("taskInput");
+  const taskList = document.getElementById("taskList");
+
+  // Load tasks when page loads
+  document.addEventListener("DOMContentLoaded", loadTasks);
+
+  // CREATE - Add new task
+  function addTask() {
+    const task = taskInput.value.trim();
+    if (task === "") return;
+
+    // Save to localStorage
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+    tasks.push(task);
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+
+    displayTasks();
+    taskInput.value = "";
+  }
+
+  // READ - Display tasks
+  function displayTasks() {
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+    taskList.innerHTML = ""; // clear old list
+
+    tasks.forEach((task, index) => {
+      let li = document.createElement("li");
+      li.innerHTML = `
+        <span>${task}</span>
+        <button class="delete-btn" onclick="deleteTask(${index})" title="Delete">
+          <span style="font-size:1.2em;">&#128465;</span>
+        </button>
+      `;
+      taskList.appendChild(li);
+    });
+  }
+
+  // DELETE - Remove task
+  function deleteTask(index) {
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+    tasks.splice(index, 1); // remove 1 item
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+    displayTasks();
+  }
+
+  // Load tasks on refresh
+  function loadTasks() {
+    displayTasks();
+  }
+</script>
+</html>
